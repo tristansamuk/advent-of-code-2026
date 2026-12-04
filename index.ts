@@ -8,3 +8,5 @@ const dayOnePartTwo = multiplyTopThreeIds({
   sortBy: SORT_BY.LEAST_COMMON,
 });
 console.log({ dayOnePartOne, dayOnePartTwo });
+
+// Day Two
