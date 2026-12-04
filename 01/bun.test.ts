@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { multiplyMostCommonIds } from "./dayOne";
+import { multiplyTopThreeIds, SORT_BY } from "./dayOne";
 
 const cases: { name: string; ids: number[]; expected: number }[] = [
   {
@@ -30,5 +30,7 @@ const cases: { name: string; ids: number[]; expected: number }[] = [
 ];
 
 test.each(cases)("$name", ({ ids, expected }) => {
-  expect(multiplyMostCommonIds(ids)).toBe(expected);
+  expect(multiplyTopThreeIds({ ids, sortBy: SORT_BY.MOST_COMMON })).toBe(
+    expected,
+  );
 });
