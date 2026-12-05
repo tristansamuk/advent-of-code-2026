@@ -1,3 +1,7 @@
+import { describe, test, expect } from "bun:test";
+import { calculateDistance } from "../dayTwo";
+import { buildMap } from "../input";
+
 const cases = [
   {
     program: "obbvb",
@@ -16,3 +20,12 @@ const cases = [
     expected: 35,
   },
 ];
+
+describe("Day two tests", () => {
+  test.each(cases)(
+    "calculates the correct distance from the program",
+    ({ program, expected }) => {
+      expect(calculateDistance(buildMap(), program)).toBe(expected);
+    },
+  );
+});
