@@ -1,9 +1,10 @@
-export const buildMap = () => {
-  const segment = "roygbv";
+export const TRACK_SEGMENT = "roygbv";
+
+export const buildMap = (): string => {
   let map = "";
 
   for (let i = 0; i < 1000; i++) {
-    map += segment;
+    map += TRACK_SEGMENT;
   }
 
   return map;
