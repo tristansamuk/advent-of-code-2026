@@ -1,6 +1,6 @@
-// import { ids } from "./01/input";
+// import { ids } from "./01/input"=-09oiuytr
 // import { multiplyTopThreeIds, SORT_BY } from "./01/dayOne";
-import { calculateDistance } from "./02/dayTwo";
+import { calculateDistance, rearrangeProgram } from "./02/dayTwo";
 import { buildMap, program } from "./02/input";
 
 // Day One
@@ -13,5 +13,11 @@ import { buildMap, program } from "./02/input";
 
 // Day Two
 
-const result = calculateDistance(buildMap(), program);
-console.log({ result });
+const map = buildMap();
+const distance = calculateDistance(map, program);
+console.log({ distance });
+
+const optimizedProgram = rearrangeProgram(program);
+const optimizedDistance = calculateDistance(map, optimizedProgram);
+
+console.log({ optimizedDistance });

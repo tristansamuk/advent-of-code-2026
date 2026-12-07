@@ -3,7 +3,7 @@ export const TRACK_SEGMENT = "roygbv";
 export const buildMap = (): string => {
   let map = "";
 
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 10000; i++) {
     map += TRACK_SEGMENT;
   }
 

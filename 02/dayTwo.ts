@@ -1,4 +1,4 @@
-import { TRACK_SEGMENT } from "./input";
+import { buildMap, TRACK_SEGMENT } from "./input";
 
 export const calculateDistance = (input: string, program: string) => {
   const map = input.split("");
@@ -42,38 +42,45 @@ export const calculateDistance = (input: string, program: string) => {
 
 export const rearrangeProgram = (program: string): string => {
   const mapSample = TRACK_SEGMENT + TRACK_SEGMENT;
-  const track = mapSample.split("");
-  const oldProg = program.split("");
+  const wayPoints = mapSample.split("");
+
+  const oldProg = program.trim().split("");
   const newProg: string[] = [];
 
-  for (let i = 0; i < track.length; i++) {
-    // should this be a while loop?
-    let currentPosition = track[i];
-    let optimalInstructionIndex = track.findLastIndex(
-      (char) => char === currentPosition,
+  let currentWaypointIndex = 0;
+
+  while (oldProg.length) {
+    // What is the optimal instruction given our current position?
+    let currentWaypointChar = wayPoints[currentWaypointIndex];
+    let optimalInstructionIndex = wayPoints.findLastIndex(
+      (char) => char === currentWaypointChar,
     );
 
-    let shouldContinue = true;
-
-    while (optimalInstructionIndex >= 0 && shouldContinue) {
-      // find the index of the next occuring optimal instruction in the program
+    while (optimalInstructionIndex >= 0) {
+      // Given where we are in the waypoint map, does the optimal
+      // instruction exist in the current program?
       const foundInstructionIndex = oldProg.findLastIndex(
-        (item) => item === track[optimalInstructionIndex],
+        (char) => char === wayPoints[optimalInstructionIndex],
       );
       const foundInstruction = oldProg[foundInstructionIndex] ?? "";
 
       if (foundInstruction) {
-        // if found, put into the new program array and remove the element from the old program
-        newProg.push(foundInstruction);
+        // If it does, remove the optimal instruction from the old program
+        // and put it at the end of the new program.
         oldProg.splice(foundInstructionIndex, 1);
-        shouldContinue = false;
+        newProg.push(foundInstruction);
+
+        // Our new waypoing position is the first instance of the character
+        // contained in the found instruction
+        currentWaypointIndex = wayPoints.findIndex(
+          (char) => char === foundInstruction,
+        );
+        break;
       } else {
         // if not found, keep look for next-most optimal instruction until found
         optimalInstructionIndex--;
       }
     }
-
-    // set the iterator to index of the first instance foundInstruction char on the track
   }
 
   return newProg.join("");
