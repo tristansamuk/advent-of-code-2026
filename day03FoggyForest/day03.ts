@@ -48,3 +48,57 @@
             - Increate total squares by
 
 */
+
+export const countSquares = ({ input }: { input: string[] }): number | null => {
+  const numberOfRows = input.length;
+  const numberOfCols = input[0] ? input[0].length : 0;
+
+  if (!numberOfCols) {
+    return null;
+  }
+
+  let numberOfSquares = 0;
+  const treeCoordinates: number[][] = [];
+
+  type ColObject = Record<string, boolean>;
+  type TreeMap = Record<string, ColObject>;
+  const treeMap: TreeMap = {};
+
+  // Get the coordinates for the trees;
+
+  for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+    for (let colIndex = 0; colIndex < numberOfCols; colIndex++) {
+      const currentRow = input[rowIndex];
+
+      if (!currentRow) {
+        return null;
+      }
+
+      const char = currentRow[colIndex];
+
+      if (char === "#") {
+        treeCoordinates.push([rowIndex, colIndex]);
+      }
+    }
+  }
+
+  // build the tree map
+
+  for (const coordinates of treeCoordinates) {
+    const [row, col] = coordinates;
+    const rowKey = `row-${row}`;
+    const colKey = `col-${col}`;
+    const existingColData = treeMap[rowKey];
+
+    treeMap[rowKey] = { ...existingColData, ...{ [colKey]: true } };
+  }
+
+  console.log(treeCoordinates);
+  console.log(treeMap);
+
+  return numberOfSquares;
+};
+
+const testMap = ["#...#", ".....", ".....", ".....", "#...#"];
+const testMap2 = [".#..#", ".....", ".....", ".#..#", "....."];
+countSquares({ input: testMap2 });
