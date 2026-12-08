@@ -88,7 +88,40 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
     }
   }
 
-  console.log(treeMap);
+  // check for squares
+  for (let i = 0; i < treeCoordinates.length; i++) {
+    // exit the loop if the first or second set of coordinates are missing
+    if (!treeCoordinates[i] || !treeCoordinates[i + 1]) {
+      break;
+    }
+
+    const [firstTreeRow, firstTreeCol] = treeCoordinates[i];
+    const secondTreeCol = treeCoordinates[i + 1][1];
+
+    const distance = secondTreeCol - firstTreeCol; // distance between trees in same row
+
+    // check for the bottom right corner of the square
+    let rowKey = `row-${firstTreeRow + distance}`;
+    let colKey = `col-${secondTreeCol}`;
+
+    const foundThirdTree = treeMap[rowKey][colKey] ?? false;
+
+    if (!foundThirdTree) {
+      break;
+    }
+
+    // check the same row for the bottom left corner of the square
+
+    colKey = `col-${secondTreeCol - distance}`;
+
+    const foundFourthTree = treeMap[rowKey][colKey] ?? false;
+
+    if (!foundFourthTree) {
+      break;
+    }
+
+    numberOfSquares++;
+  }
 
   return numberOfSquares;
 };
