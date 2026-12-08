@@ -64,7 +64,7 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
   type TreeMap = Record<string, ColObject>;
   const treeMap: TreeMap = {};
 
-  // Get the coordinates for the trees;
+  // Get the coordinates for the trees and build a map;
 
   for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
     for (let colIndex = 0; colIndex < numberOfCols; colIndex++) {
@@ -78,22 +78,16 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
       if (char === "#") {
         treeCoordinates.push([rowIndex, colIndex]);
+
+        const rowKey = `row-${rowIndex}`;
+        const colKey = `col-${colIndex}`;
+        const existingColData = treeMap[rowKey];
+
+        treeMap[rowKey] = { ...existingColData, ...{ [colKey]: true } };
       }
     }
   }
 
-  // build the tree map
-
-  for (const coordinates of treeCoordinates) {
-    const [row, col] = coordinates;
-    const rowKey = `row-${row}`;
-    const colKey = `col-${col}`;
-    const existingColData = treeMap[rowKey];
-
-    treeMap[rowKey] = { ...existingColData, ...{ [colKey]: true } };
-  }
-
-  console.log(treeCoordinates);
   console.log(treeMap);
 
   return numberOfSquares;
