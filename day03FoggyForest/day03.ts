@@ -49,10 +49,6 @@
 
 */
 
-const getTreeCoordinates = (arr: []) => {
-  const row = arr[0] ?? null;
-};
-
 export const countSquares = ({ input }: { input: string[] }): number | null => {
   const numberOfRows = input.length;
   const numberOfCols = input[0] ? input[0].length : 0;
@@ -72,15 +68,11 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
   for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
     for (let colIndex = 0; colIndex < numberOfCols; colIndex++) {
-      const currentRow = input[rowIndex];
-
-      if (!currentRow) {
+      if (!input[rowIndex].length) {
         return null;
       }
 
-      const char = currentRow[colIndex];
-
-      if (char === "#") {
+      if (input[rowIndex][colIndex] === "#") {
         treeCoordinates.push([rowIndex, colIndex]);
 
         const rowKey = `row-${rowIndex}`;
@@ -94,53 +86,49 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
   // check for squares
   for (let i = 0; i < treeCoordinates.length; i++) {
-    // exit the loop if the first or second set of coordinates are missing
-    if (!treeCoordinates[i] || !treeCoordinates[i + 1]) {
-      break;
+    // const firstTreeCoordinates = treeCoordinates[i] ?? [null, null];
+    const [firstTreeRow, firstTreeCol] = treeCoordinates[i];
+
+    const foundSecondTree = treeCoordinates[i + 1] ?? false;
+
+    if (foundSecondTree) {
+      const [_secondTreeRow, secondTreeCol] = foundSecondTree;
+      const distance = secondTreeCol - firstTreeCol; // distance between trees in same row
+
+      // check for the bottom right corner of the square
+      let rowKey = `row-${firstTreeRow + distance}`;
+      let colKey = `col-${secondTreeCol}`;
+
+      const foundThirdTree = treeMap[rowKey]?.[colKey] ?? false;
+
+      if (foundThirdTree) {
+        // check the same row for the bottom left corner of the square
+
+        colKey = `col-${secondTreeCol - distance}`;
+        const foundFourthTree = treeMap[rowKey][colKey] ?? false;
+
+        if (foundFourthTree) {
+          numberOfSquares++;
+        }
+      }
     }
-    const firstTreeCoordinates = treeCoordinates[i] ?? [null, null];
-    const [firstTreeRow, firstTreeCol] = firstTreeCoordinates;
-
-    if (typeof firstTreeRow !== "number" || typeof firstTreeCol !== "number") {
-      break;
-    }
-
-    const secondTreeCoordinates = treeCoordinates[i + 1] ?? [null, null];
-    const [_secondTreeRow, secondTreeCol] = secondTreeCoordinates;
-
-    if (typeof secondTreeCol !== "number") {
-      break;
-    }
-
-    const distance = secondTreeCol - firstTreeCol; // distance between trees in same row
-
-    // check for the bottom right corner of the square
-    let rowKey = `row-${firstTreeRow + distance}`;
-    let colKey = `col-${secondTreeCol}`;
-    const row = treeMap[rowKey];
-
-    if (!row) {
-      break;
-    }
-
-    const foundThirdTree = row[colKey] ?? false;
-
-    if (!foundThirdTree) {
-      break;
-    }
-
-    // check the same row for the bottom left corner of the square
-
-    colKey = `col-${secondTreeCol - distance}`;
-
-    const foundFourthTree = row[colKey] ?? false;
-
-    if (!foundFourthTree) {
-      break;
-    }
-
-    numberOfSquares++;
   }
+
+  // console.log(treeCoordinates);
+  // console.log(treeMap);
 
   return numberOfSquares;
 };
+
+const test = ["#.###", ".##.#", "##.##", ".#.#.", ".##.#"];
+const result = countSquares({ input: test });
+// console.log({ result });
+
+/*
+
+# . # # #
+. # # . #
+# # . # #
+. # . # .
+. # # . #
+*/
