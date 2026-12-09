@@ -49,6 +49,10 @@
 
 */
 
+const getTreeCoordinates = (arr: []) => {
+  const row = arr[0] ?? null;
+};
+
 export const countSquares = ({ input }: { input: string[] }): number | null => {
   const numberOfRows = input.length;
   const numberOfCols = input[0] ? input[0].length : 0;
@@ -94,17 +98,32 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
     if (!treeCoordinates[i] || !treeCoordinates[i + 1]) {
       break;
     }
+    const firstTreeCoordinates = treeCoordinates[i] ?? [null, null];
+    const [firstTreeRow, firstTreeCol] = firstTreeCoordinates;
 
-    const [firstTreeRow, firstTreeCol] = treeCoordinates[i];
-    const secondTreeCol = treeCoordinates[i + 1][1];
+    if (typeof firstTreeRow !== "number" || typeof firstTreeCol !== "number") {
+      break;
+    }
+
+    const secondTreeCoordinates = treeCoordinates[i + 1] ?? [null, null];
+    const [_secondTreeRow, secondTreeCol] = secondTreeCoordinates;
+
+    if (typeof secondTreeCol !== "number") {
+      break;
+    }
 
     const distance = secondTreeCol - firstTreeCol; // distance between trees in same row
 
     // check for the bottom right corner of the square
     let rowKey = `row-${firstTreeRow + distance}`;
     let colKey = `col-${secondTreeCol}`;
+    const row = treeMap[rowKey];
 
-    const foundThirdTree = treeMap[rowKey][colKey] ?? false;
+    if (!row) {
+      break;
+    }
+
+    const foundThirdTree = row[colKey] ?? false;
 
     if (!foundThirdTree) {
       break;
@@ -114,7 +133,7 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
     colKey = `col-${secondTreeCol - distance}`;
 
-    const foundFourthTree = treeMap[rowKey][colKey] ?? false;
+    const foundFourthTree = row[colKey] ?? false;
 
     if (!foundFourthTree) {
       break;
@@ -125,7 +144,3 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
   return numberOfSquares;
 };
-
-const testMap = ["#...#", ".....", ".....", ".....", "#...#"];
-const testMap2 = [".#..#", ".....", ".....", ".#..#", "....."];
-countSquares({ input: testMap2 });
