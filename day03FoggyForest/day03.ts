@@ -1,4 +1,4 @@
-import { map } from "./input";
+import { map } from "./inputs";
 
 export const countSquares = ({ input }: { input: string[] }): number | null => {
   const numberOfRows = input.length;
@@ -98,15 +98,14 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
   return numberOfSquares;
 };
 
-const test = ["#.###", ".##.#", "##.##", ".#.#.", ".##.#"];
+const test = [
+  "....#..",
+  ".......",
+  "#......",
+  ".......",
+  "......#",
+  ".......",
+  "..#....",
+];
 const result = countSquares({ input: map });
-console.log({ result });
-
-/*
-
-# . # # #
-. # # . #
-# # . # #
-. # . # .
-. # # . #
-*/
+console.log(`result: `, result);
