@@ -1,21 +1,18 @@
 import { map } from "./inputs";
+type ColObject = Record<string, boolean>;
+type TreeMap = Record<string, ColObject>;
 
-export const countSquares = ({ input }: { input: string[] }): number | null => {
+type TreeData = {
+  treeMap: TreeMap | null;
+  treeCoordinates: number[][];
+};
+
+const getTreeData = (input: string[]): TreeData | null => {
   const numberOfRows = input.length;
   const numberOfCols = input[0] ? input[0].length : 0;
 
-  if (!numberOfCols) {
-    return null;
-  }
-
-  let numberOfSquares = 0;
   const treeCoordinates: number[][] = [];
-
-  type ColObject = Record<string, boolean>;
-  type TreeMap = Record<string, ColObject>;
   const treeMap: TreeMap = {};
-
-  // Get the coordinates for the trees and build a map;
 
   for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
     for (let colIndex = 0; colIndex < numberOfCols; colIndex++) {
@@ -34,6 +31,19 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
       }
     }
   }
+
+  const treeData = { treeMap, treeCoordinates };
+
+  return treeData;
+};
+
+export const countSquares = ({ input }: { input: string[] }): number => {
+  const treeData = getTreeData(input);
+  if (treeData === null) return 0;
+
+  const { treeMap, treeCoordinates } = treeData;
+
+  let numberOfSquares = 0;
 
   // check for squares
 
@@ -64,6 +74,7 @@ export const countSquares = ({ input }: { input: string[] }): number | null => {
 
     if (treesInCurrentRow.length) {
       for (let j = 0; j < treesInCurrentRow.length; j++) {
+        // add offset in this loop?
         const [_secondTreeRow, secondTreeCol] = treesInCurrentRow[j];
         const distance = secondTreeCol - firstTreeCol;
 
