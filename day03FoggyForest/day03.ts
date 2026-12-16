@@ -43,6 +43,8 @@ export const countSquares = ({ input }: { input: string[] }): number => {
 
   const { treeMap, treeCoordinates } = treeData;
 
+  if (!treeMap) return 0;
+
   let numberOfSquares = 0;
 
   // check for squares
@@ -110,13 +112,66 @@ export const countSquares = ({ input }: { input: string[] }): number => {
 };
 
 const test = [
-  "....#..",
+  "....#..", // [0, 4] 1. find the first tree in the row as normal
   ".......",
-  "#......",
+  "#......", // [2, 0] 4
   ".......",
-  "......#",
-  ".......",
-  "..#....",
+  "......#", // [4, 6] 2. instead of checking just for treas in cols ahead in the same row, check all next rows  too
+  ".......", // col: 6  row offset = 4, col
+  "..#....", // [6, 2] 3. check 3's coordinates {row:tree2's col, col: tree2's row - tree1's row}
 ];
 const result = countSquares({ input: map });
 console.log(`result: `, result);
+/*
+
+{
+  0-4: true,
+  4-6: true,
+  6-2: true,
+  2-0: true,
+}
+
+set ['0-4', '4]
+
+0. create an array to holder all squares
+1. find a tree in the row
+2. instead of checking just for trees in cols ahead in the same row, check all next rows  too
+
+rows to check = current row index -> last row index - current row index
+  - 0 through 6
+cols to check = all cols > current col index
+  - 5 through 6
+- add row index times number of cols to check (strings)
+  - [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 ]
+- to each row, append the number of cols
+  - [0-5, 0-6, 1-5, 1-6, 2-5, 2-6, 3-5, 3-6, 4-5, 4-6, 5-5, 5-6 ]
+  - this is a list of every cell to check for second tree
+- iterate trough the list, checking each against a key in the treeMap
+  - if key = true, add to a object that looks like this
+  - we also add to the coordinates of where the third and foundFourthTree should be
+    [
+      {
+        firstTree: "0-4"
+        secondTree: "4-6",
+        thirdTree: "6-2", // we don't know 3 and 4 exist yet
+        fourthTree: "2-0"
+      }
+    ]
+  - return the array
+
+3. next, iterate over the array of potential trees
+    - for each, check that thirdTree exists in tree map
+      - if yes, check for fourth tree
+        - if it exists, push the entire tree object to a master array of squares
+
+4. After checking every tree in the grid, the length of the square array is the number of squares
+
+
+
+
+
+
+
+
+
+*/
