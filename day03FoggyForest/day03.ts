@@ -17,11 +17,26 @@ const buildTreeMap = (input: string[]): TreeMap => {
   return treeMap;
 };
 
+const getSecondTrees = (tree: string[]) => {};
+
 export const countSquares = (input: string[]) => {
   const treeMap = buildTreeMap(input);
-  const treeCoordinates = Object.keys(treeMap);
+  const treeCoordinates = Object.keys(treeMap).map((coordinates) =>
+    coordinates.split("-"),
+  );
+  console.log(`treeCoordinates`, treeCoordinates);
 
-  console.log({ treeMap, treeCoordinates });
+  const firstTree = treeCoordinates[0];
+  const secondTrees = treeCoordinates.filter((tree) => {
+    const [row, col] = tree.split("-");
+    const rowNumber = Number(row);
+    const colNumber = Number(col);
+    const firstTreeRow = Number(firstTree[0]);
+    const firstTreeCol = Number(firstTree[1]);
+    if (rowNumber >= firstTreeRow && colNumber > firstTreeCol) return tree;
+  });
+
+  console.log(`secondTrees`, secondTrees);
 };
 
 // type Coordinates = [number, number];
@@ -46,6 +61,10 @@ countSquares(test);
   6-2: true,
   2-0: true,
 }
+
+treeCoordinates = [[0-4], [4-6], [6-2], [2-0]]
+
+
 
 0. create an array to holder all squares
 1. find a tree in the row
