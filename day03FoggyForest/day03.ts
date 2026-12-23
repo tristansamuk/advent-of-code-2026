@@ -1,42 +1,91 @@
-type TreeMap = Record<string, boolean>;
+import type { SHA512_256 } from "bun";
 
-const buildTreeMap = (input: string[]): TreeMap => {
+type TreeMap = Record<string, number[][]>;
+type TreeCoordinates = number[][];
+type BuildTreeReturnType = {
+  treeMap: TreeMap;
+  treeCoordinates: TreeCoordinates;
+};
+type FindSecondTreeProps = {
+  treeMap: TreeMap;
+  treeCoordinates: TreeCoordinates;
+  numberOfRows: number;
+  numberOfCols: number;
+};
+
+const findSecondTrees = ({
+  treeMap,
+  treeCoordinates,
+  numberOfRows,
+  numberOfCols,
+}: FindSecondTreeProps) => {
+  for (const tree of treeCoordinates) {
+    const [originalRow, originalCol] = tree;
+    const firstTreeKey = `${originalRow}-${originalCol}`;
+
+    const lastColIndex = numberOfCols - 1;
+    const lastRowIndex = numberOfRows - 1;
+
+    let currentRow = originalRow;
+    let currentCol = originalCol + 1;
+
+    let shouldKeepChecking = true;
+
+    while (shouldKeepChecking) {
+      const secondTreeKey = `${currentRow}-${currentCol}`;
+      if (treeMap[secondTreeKey]) {
+        treeMap[firstTreeKey].push([currentRow, currentCol]);
+      }
+
+      if (currentCol > lastColIndex) {
+        currentRow++;
+        currentCol = originalCol + 1;
+      } else {
+        currentCol++;
+      }
+      console.log({ lastRowIndex });
+      console.log({ currentRow });
+
+      if (currentRow >= lastRowIndex) {
+        shouldKeepChecking = false;
+      }
+      console.log({ shouldKeepChecking });
+
+      console.log(treeMap);
+    }
+  }
+};
+
+const buildTreeMap = (input: string[]): BuildTreeReturnType => {
   const numberOfRows = input.length;
   const numberOfCols = input[0] ? input[0].length : 0;
   const treeMap: TreeMap = {};
+  const treeCoordinates: number[][] = [];
 
   for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
     for (let colIndex = 0; colIndex < numberOfCols; colIndex++) {
       if (input[rowIndex][colIndex] === "#") {
         const key = `${rowIndex}-${colIndex}`;
-        treeMap[key] = true;
+        treeMap[key] = [];
+        treeCoordinates.push([rowIndex, colIndex]);
       }
     }
   }
 
-  return treeMap;
+  const treeData = { treeMap, treeCoordinates };
+
+  return treeData;
 };
 
-const getSecondTrees = (tree: string[]) => {};
-
 export const countSquares = (input: string[]) => {
-  const treeMap = buildTreeMap(input);
-  const treeCoordinates = Object.keys(treeMap).map((coordinates) =>
-    coordinates.split("-"),
-  );
-  console.log(`treeCoordinates`, treeCoordinates);
+  const { treeMap, treeCoordinates } = buildTreeMap(input);
 
-  const firstTree = treeCoordinates[0];
-  const secondTrees = treeCoordinates.filter((tree) => {
-    const [row, col] = tree.split("-");
-    const rowNumber = Number(row);
-    const colNumber = Number(col);
-    const firstTreeRow = Number(firstTree[0]);
-    const firstTreeCol = Number(firstTree[1]);
-    if (rowNumber >= firstTreeRow && colNumber > firstTreeCol) return tree;
+  findSecondTrees({
+    treeMap,
+    treeCoordinates,
+    numberOfRows: input.length,
+    numberOfCols: input[0].length,
   });
-
-  console.log(`secondTrees`, secondTrees);
 };
 
 // type Coordinates = [number, number];
