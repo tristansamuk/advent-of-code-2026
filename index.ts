@@ -1,7 +1,7 @@
-import { ids } from "./01/input";
-import { multiplyTopThreeIds, SORT_BY } from "./01/dayOne";
-import { calculateDistance, rearrangeProgram } from "./02/dayTwo";
-import { buildMap, program } from "./02/input";
+import { ids } from "./day01DustyShed/inputs";
+import { multiplyTopThreeIds, SORT_BY } from "./day01DustyShed/day01";
+import { calculateDistance, rearrangeProgram } from "./day02FulminatingFarmland/day02";
+import { buildMap, program } from "./day02FulminatingFarmland/inputs";
 
 // Day One
 const dayOnePartOne = multiplyTopThreeIds({ ids, sortBy: SORT_BY.MOST_COMMON });

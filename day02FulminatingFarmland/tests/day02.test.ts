@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
-import { calculateDistance, rearrangeProgram } from "../dayTwo";
-import { buildMap } from "../input";
+import { calculateDistance, rearrangeProgram } from "../day02";
+import { buildMap } from "../inputs";
 
 const calcCases = [
   {

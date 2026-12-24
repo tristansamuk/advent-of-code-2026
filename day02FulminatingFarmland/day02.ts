@@ -1,4 +1,4 @@
-import { buildMap, TRACK_SEGMENT } from "./input";
+import { buildMap, TRACK_SEGMENT } from "./inputs";
 
 export const calculateDistance = (input: string, program: string) => {
   const map = input.split("");

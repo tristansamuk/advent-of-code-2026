@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { mostCommonCases, leastCommonCases } from "./fixtures";
-import { multiplyTopThreeIds, SORT_BY } from "../dayOne";
+import { multiplyTopThreeIds, SORT_BY } from "../day01";
 
 describe("Day one tests", () => {
   test.each(mostCommonCases)("most common: $name", ({ ids, expected }) => {
