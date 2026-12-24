@@ -36,7 +36,7 @@ export const squareCases: DayThreeTestCase[] = [
     expected: 2,
   },
   {
-    name: "two squares in a non-square map",
+    name: "two squares in a non-square map", // failing
     map: [
       "#...#..",
       ".......",
@@ -49,7 +49,7 @@ export const squareCases: DayThreeTestCase[] = [
     expected: 2,
   },
   {
-    name: "two separate small squares",
+    name: "two separate small squares", // failing
     map: [".##..", ".##.#", ".....", "#.##.", "..##."],
     expected: 2,
   },
