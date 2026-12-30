@@ -15,75 +15,79 @@
       - if so, set ? in chunk to that letter
       - if not, it can be any of the distinct values
 
-?v ?v ?v ?v
-?v v? ?b ??
 
-?vv ?vv ?vv
-?vv ??b ??
+o? o? o? o? -> this doesn't work, the ? is already standing in for v
+o? ?v ?? ?y
 
-?vv? ?vv?
-?vv? ?b??
+o?? o?? o?? -> fails because o and v are different
+o?? v?? ?y
 
-?vv?? ?vv?? -> compare each of these to the two chunks below
-?vv?? b??
+o??v o??v -> fails because v and y are different
+o??v ???y
 
+o??v? o??v? -> passes
+o??v? ??y
 
-o o o o o o o
-o ? ? r y ? ?
-
-o? o? o? o?
-o? ?r y? ?
-
-o?? o?? o??
-o?? ry? ?
-
-o??r o??r
-o??r y??
-
-o??ry orrry
-o??ry ??
+- then combine to fill in letters
+- current bug: need to keep track of what ? is standing in for
 
 
 */
 
-const checkIsValid = ({
+export const countValidChars = ({
+  testBarcode,
   barcode,
-  testChars,
 }: {
+  testBarcode: string;
   barcode: string[];
-  testChars: string[];
-}) => {
+}): number => {
+  const testBarcodeCopy = testBarcode.split("");
+  let validCharsCount = 0;
+  console.log("=== countValidChars ===");
+  console.log(`testBarcode (copy): ${testBarcodeCopy}`);
+  console.log(`barcode: ${barcode}`);
   for (let i = 0; i < barcode.length; i++) {
-    const areBothCharsUnknown = testChars[i] === "?" && barcode[i] === "?";
-    const isOnlyTestCharUnknown = testChars[i] === "?" && barcode[i] !== "?";
-    const isOnlyBarcodeCharUnknown = barcode[i] === "?" && testChars[i] !== "?";
+    const testChar = testBarcodeCopy[i];
+    const barcodeChar = barcode[i];
+    // console.log(`=== Loop on index ${i} ===`);
+    // console.log(`testChar: ${testChar}`);
+    // console.log(`barcodechar: ${barcodeChar}`);
 
-    if (areBothCharsUnknown) {
-      const nextKnownBarcodeChar = barcode
-        .slice(i + 1)
-        .find((char) => char !== "?"); // find the next know char
-      testChars[i] = nextKnownBarcodeChar ?? "r"; // fallback to arbitrary character if none found
+    // case: they're the same letter
+    if (testChar !== "?" && testChar === barcodeChar) {
+      // console.log(`valid testChar: ${testChar}, same letter`);
+      validCharsCount++;
     }
 
-    if (isOnlyTestCharUnknown) {
-      testChars[i] = barcode[i];
+    // case: only test char is known
+    if (testChar !== "?" && barcodeChar === "?") {
+      // console.log(`valid testChar: ${testChar}, only test char is known`);
+      validCharsCount++;
     }
 
-    if (isOnlyBarcodeCharUnknown) {
-      // do nothing?
+    // case: only barcode char is known
+    if (testChar === "?" && barcodeChar !== "?") {
+      // console.log(`valid testChar: ${testChar}, only barcode char is known`);
+      validCharsCount++;
     }
 
-    // chars don't match and neither is a question?
+    // case: both unknown
+    if (testChar === "?" && barcodeChar === "?") {
+      // console.log(`valid testChar: ${testChar}, both chars unknown`);
+      validCharsCount++;
+    }
   }
+  return validCharsCount;
 };
 
-const getInstructions = (input: string): string[] => {
-  const barCode = input.split("");
-  let instructions: string[] = [];
+export const getNumberOfInstructions = (input: string): number => {
+  const barcode = input.split("");
+  let numberOfInstruction = 0;
 
-  const uniqueChars = new Set(barCode);
+  const uniqueChars = new Set(barcode);
 
-  if (!uniqueChars.size) return instructions;
+  if (!uniqueChars.size) return numberOfInstruction;
+
   const hasOneUniqueChar = uniqueChars.size === 1;
   const hasOneUniquePlusQuestionMark =
     uniqueChars.size === 2 && uniqueChars.has("?");
@@ -93,67 +97,63 @@ const getInstructions = (input: string): string[] => {
     if (uniqueChars.has("?")) {
       uniqueChars.delete("?");
     }
-
-    instructions = [...uniqueChars];
-    return instructions;
+    numberOfInstruction = uniqueChars.size;
+    return numberOfInstruction;
   }
+
+  console.log(`uniqeChars: `, uniqueChars);
 
   let sliceEndIndex = 2;
 
-  while (sliceEndIndex <= barCode.length) {
-    let testString = barCode.slice(0, sliceEndIndex).join("");
-    let numberOfRepeats = Math.max(barCode.length / testString.length);
+  while (sliceEndIndex < barcode.length) {
+    // console.log("=== loop start ===");
+    let testString = barcode.slice(0, sliceEndIndex).join("");
+    // console.log(`testString: ${testString}`);
+    let testBarcode = "";
+    let numberOfRepeats = Math.max(barcode.length / testString.length);
 
     // add the test string to itself
     while (numberOfRepeats > 0) {
-      testString += testString;
+      testBarcode += testString;
       numberOfRepeats--;
     }
 
-    // console.log(`testString before slice: `, testString);
+    // trim the test barcode to the length of original barCode
+    testBarcode = testBarcode.split("").slice(0, barcode.length).join("");
 
-    // trim the test string to the length of original barCode
-    testString = testString.split("").slice(0, barCode.length).join("");
+    const numValidChars = countValidChars({ testBarcode, barcode });
 
-    // console.log(`testString after slice: `, testString);
-    // if the test string matches the bar code, return it
+    // if all the characters in the test barcode are valid,
+    // return the number of instructions int he test string
 
-    if (testString === barCode.join("")) {
-      instructions = [...testString.split("")];
-      return instructions;
+    if (numValidChars === testBarcode.length) {
+      numberOfInstruction = testString.length;
+      // console.log(`testString: `, testString);
+      return numberOfInstruction;
     }
 
     sliceEndIndex++;
   }
 
   // fallback: if loop ends with no match, return empty array
-  return instructions;
+  return numberOfInstruction;
 };
 
 const exampleCodes = [
-  // "bb?",
-  // "g????g?",
-  // "gy?",
-  // "b??bv",
-  // "?????",
-  // "?vv??b??",
-  // "??????bg",
-  // "??????",
-  // "???rv",
-  // "?vg",
-  // "????o?",
-  // "o?o",
-  // "???r??",
-  // "?yy",
-  // "gv???",
-  // "r?o",
-  // "yr",
-  "??b?vy?",
-  "o??ry??",
+  // "rgbrgbrgbr", // 3 - pass
+  // "?rv", // 2 - pass
+  "o??v???y", // 5 - fail
+  // "??bg?v??", // 4 - fail
+  // "??b?????", // 1 - pass
+  // "???", // 1 - fail
 ];
 
-const test = (exampleCodes: string[]) => {
-  exampleCodes.forEach((code) => console.log(getInstructions(code)));
+export const countTotalInstructions = (exampleCodes: string[]): number => {
+  let totalInstructions = 0;
+  exampleCodes.forEach(
+    (barcode) => (totalInstructions += getNumberOfInstructions(barcode)),
+  );
+  return totalInstructions;
 };
 
-test(exampleCodes);
+console.log(countTotalInstructions(exampleCodes));
